@@ -1,0 +1,95 @@
+# build backend; do not upgrade setuptools and wheel version too aggressively, they are minimum required
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = [
+    "setuptools>=68.0.0",
+    "wheel>=0.41.0",
+]
+
+# project metadata
+[project]
+name = "{{ cookiecutter.package }}"
+maintainers = []
+authors = []
+description = "{{ cookiecutter.description }}"
+readme = "README.md"
+requires-python = ">={{ cookiecutter.python }}, < 4.0"
+classifiers = [
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: {{ cookiecutter.python }}",
+]
+license = "{{ cookiecutter.license }}"
+license-files = ["LICENSE"]
+dynamic = [
+    "version",
+]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"{{ cookiecutter.package }}" = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "{{ cookiecutter.package }}.__version__" }
+
+#[project.optional-dependencies] # example; how to add optional deps for users
+#dev = [
+#    "package~=...",
+#]
+
+[dependency-groups]
+dev = [
+    "pre-commit~=4.5.1",
+    "hadolint-coatl~=2.14.0",
+    "pytest~=9.0.2",
+    "pytest-mock~=3.15.1",
+    "pytest-asyncio~=1.3.0",
+    "pytest-cov~=7.0.0",
+]
+
+# pytest
+[tool.pytest.ini_options]
+addopts = "--cov=src --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["src"]
+
+# python linter & formatter
+[tool.ruff]
+line-length = {{ cookiecutter.linelength }}
+
+[tool.ruff.lint]
+select = [
+    "F",   # Pyflakes: general linting
+    "E",   # PEP 8: style guide enforcement
+    "W",   # PEP 8: warnings
+    "B",   # flake8-bugbear: bug-prone patterns
+    "C",   # flake8-comprehensions: comprehension best practices
+    "D",   # flake8-docstrings: PEP 257 docstring conventions
+    "SIM", # flake8-simplify
+    "I",   # isort: import order enforcement
+    "UP",  # modern python syntax
+    "RUF", # extra ruff smart lint
+    "C90", # mccabe complexity (C901)
+]
+ignore = [
+    "D100", "D101", "D102", "D103", "D104" # missing docstrings (module, class, method, function, public package)
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = {{ cookiecutter.mccabe }}
+
+# python static analysis
+[tool.mypy]
+python_version = "{{ cookiecutter.python }}"
+warn_unused_configs = true
+show_error_codes = true
+pretty = true
+
+files = ["src"]
+
+strict = true # require full typing; wrap third party object when necessary
